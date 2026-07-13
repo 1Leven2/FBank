@@ -1,0 +1,12 @@
+function(add_fbank_test name)
+  add_executable(${name} ${name}.cpp)
+  target_link_libraries(${name} PRIVATE fbank GTest::gtest_main)
+  gtest_discover_tests(${name})
+endfunction()
+
+add_fbank_test(test_pre_emphasis)
+add_fbank_test(test_framing)
+add_fbank_test(test_window)
+add_fbank_test(test_fft)
+add_fbank_test(test_mel_filter)
+add_fbank_test(test_fbank_e2e)
