@@ -100,16 +100,18 @@ int main(int argc, char* argv[]) {
     for (int32_t i = 0; i < n_frames; ++i) {
         const float* row = features.data() + static_cast<size_t>(i) * n_bins;
         for (int32_t j = 0; j < n_bins; ++j) {
-            if (j > 0) std::fputc(' ', out);
+            if (j > 0)
+                std::fputc(' ', out);
             std::fprintf(out, "%.6f", static_cast<double>(row[j]));
         }
         std::fputc('\n', out);
     }
 
-    if (output_path) std::fclose(out);
+    if (output_path)
+        std::fclose(out);
 
-    std::fprintf(stderr, "Processed: %zu samples, %d frames, %d bins\n",
-                 audio.size(), n_frames, n_bins);
+    std::fprintf(stderr, "Processed: %zu samples, %d frames, %d bins\n", audio.size(), n_frames,
+                 n_bins);
 
     return 0;
 }

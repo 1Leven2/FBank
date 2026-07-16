@@ -5,10 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(FBANK_BUILD_TESTS "Build unit tests" ON)
 option(FBANK_BUILD_BENCHMARKS "Build benchmarks" ON)
 option(FBANK_BUILD_CLI "Build CLI tool" ON)
+option(FBANK_BUILD_PYTHON "Build Python bindings" OFF)
 option(FBANK_USE_OPENMP "Enable OpenMP parallelism" ON)
 
 # ---- Dependencies ----
@@ -66,6 +68,14 @@ if(FBANK_USE_OPENMP)
   endif()
 endif()
 
+# AVX2 + FMA support
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag("-mavx2" COMPILER_SUPPORTS_AVX2)
+check_cxx_compiler_flag("-mfma" COMPILER_SUPPORTS_FMA)
+if(COMPILER_SUPPORTS_AVX2 AND COMPILER_SUPPORTS_FMA)
+  target_compile_options(fbank PRIVATE -mavx2 -mfma)
+endif()
+
 # ---- CLI ----
 if(FBANK_BUILD_CLI)
   add_subdirectory(cli)
@@ -93,6 +103,12 @@ if(FBANK_BUILD_BENCHMARKS)
   )
   FetchContent_MakeAvailable(benchmark)
   add_subdirectory(benchmark)
+endif()
+
+# ---- Python bindings ----
+if(FBANK_BUILD_PYTHON)
+  find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+  add_subdirectory(python)
 endif()
 
 # ---- Install ----
